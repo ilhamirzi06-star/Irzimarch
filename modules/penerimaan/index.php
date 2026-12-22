@@ -1,0 +1,10 @@
+<?php
+session_start();require_once __DIR__.'/../../config/Database.php';if(!isset($_SESSION['user']['iduser'])){header('Location: ../../login.php');exit;}
+$role=$_SESSION['user']['role']??'';if(!in_array($role,['Administrator','Master Admin','Manajer Gudang'],true)){http_response_code(403);exit('Akses ditolak.');}
+$db=new Database();$c=$db->connect();$rows=$c->query('SELECT * FROM vw_penerimaan ORDER BY idpenerimaan DESC');
+function e($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
+require_once __DIR__.'/../../classes/AppLayout.php';$l=new AppLayout('penerimaan');$l->renderStart('Data Penerimaan','Pengadaan yang baru dibuat langsung tersedia untuk diterima, tanpa approval.');
+?>
+<?php if(isset($_SESSION['flash_success'])):?><div class="alert alert-success"><?=e($_SESSION['flash_success']);unset($_SESSION['flash_success']);?></div><?php endif;?><?php if(isset($_SESSION['flash_error'])):?><div class="alert alert-danger"><?=e($_SESSION['flash_error']);unset($_SESSION['flash_error']);?></div><?php endif;?>
+<div class="d-flex justify-content-end mb-3"><a href="create.php" class="btn btn-primary">+ Buat Penerimaan</a></div><div class="card"><div class="card-body table-responsive"><table class="table table-hover"><thead><tr><th>ID Penerimaan</th><th>Tanggal</th><th>Pengadaan</th><th>Vendor</th><th>Dicatat Oleh</th><th>Status</th><th>Aksi</th></tr></thead><tbody><?php if($rows->num_rows):while($r=$rows->fetch_assoc()):?><tr><td>#<?=$r['idpenerimaan']?></td><td><?=e($r['created_at'])?></td><td>#<?=$r['idpengadaan']?></td><td><?=e($r['nama_vendor'])?></td><td><?=e($r['username'])?></td><td><span class="badge <?=$r['status']==='S'?'bg-success':'bg-info text-dark'?>"><?=$r['status']==='S'?'Selesai':'Diproses'?></span></td><td><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?=$r['idpenerimaan']?>">Detail</a></td></tr><?php endwhile;else:?><tr><td colspan="7" class="text-center text-muted">Belum ada penerimaan.</td></tr><?php endif;?></tbody></table></div></div>
+<?php $l->renderEnd();?>
